@@ -1,11 +1,12 @@
 import os
+
 import boto3
-import redis
 import psycopg2
-from pymongo import MongoClient
-from fastapi import FastAPI
-from dotenv import load_dotenv
+import redis
 import requests
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from pymongo import MongoClient
 
 load_dotenv()
 
@@ -52,7 +53,7 @@ def get_openbao_secret():
     try:
         with open("/var/run/secrets/kubernetes.io/serviceaccount/token") as f:
             jwt = f.read().strip()
-    except Exception:
+    except OSError:
         return None
     login = requests.post(
         f"{OPENBAO_ADDR}/v1/auth/kubernetes/login",
@@ -85,17 +86,16 @@ def demo():
     redis_val = redis_client.get("demo:last")
 
     # 3. Insert a row in PostgreSQL
-    with get_pg_conn() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "CREATE TABLE IF NOT EXISTS fullstack_demo_events (id SERIAL PRIMARY KEY, message TEXT, created_at TIMESTAMPTZ DEFAULT NOW())"
-            )
-            cur.execute(
-                "INSERT INTO fullstack_demo_events (message) VALUES (%s) RETURNING id, created_at",
-                ("hello from fullstack app",),
-            )
-            row = cur.fetchone()
-            conn.commit()
+    with get_pg_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            "CREATE TABLE IF NOT EXISTS fullstack_demo_events (id SERIAL PRIMARY KEY, message TEXT, created_at TIMESTAMPTZ DEFAULT NOW())"
+        )
+        cur.execute(
+            "INSERT INTO fullstack_demo_events (message) VALUES (%s) RETURNING id, created_at",
+            ("hello from fullstack app",),
+        )
+        row = cur.fetchone()
+        conn.commit()
 
     # 4. Insert a document in MongoDB
     doc = {"message": "hello from fullstack app"}
