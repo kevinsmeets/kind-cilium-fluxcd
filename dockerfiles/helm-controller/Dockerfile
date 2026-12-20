@@ -1,4 +1,4 @@
-FROM ghcr.io/fluxcd/helm-controller:v1.3.0
+FROM ghcr.io/fluxcd/helm-controller:v1.7.3
 
 USER root
 # Optional extra CA certificate (empty placeholder when none is provided).
