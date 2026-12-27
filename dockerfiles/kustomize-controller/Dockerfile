@@ -1,4 +1,4 @@
-FROM ghcr.io/fluxcd/kustomize-controller:v1.6.1
+FROM ghcr.io/fluxcd/kustomize-controller:v1.10.3
 
 USER root
 # Optional extra CA certificate (empty placeholder when none is provided).
