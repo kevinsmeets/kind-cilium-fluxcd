@@ -1,4 +1,4 @@
-FROM ghcr.io/fluxcd/notification-controller:v1.6.0
+FROM ghcr.io/fluxcd/notification-controller:v1.10.2
 
 USER root
 # Optional extra CA certificate (empty placeholder when none is provided).
